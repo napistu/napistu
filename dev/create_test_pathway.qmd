@@ -36,7 +36,7 @@ yaml() {
 }
 
 # https://stackoverflow.com/questions/60569395/set-environment-variable-in-bash-in-rmarkdown
-WORKING_DIRECTORY="napistu_data/test_pathway" # set this to a path in your local directory
+WORKING_DIRECTORY="napistu_data/tmp_test_pathway" # set this to a path in your local directory
 CACHE_DIRECTORY="cache"
 EXPORT_DIRECTORY="test_pathway"
 SBML_DFS_FILE="sbml_dfs.pkl"
@@ -163,7 +163,7 @@ source .rvars_testpw
 input_uri=$SBML_DFS_OUT_PATH
 output_uri=$SBML_DFS_TABLES_OUT_PATH
 
-napistu exporter export_smbl_dfs_tables $input_uri $output_uri
+napistu exporter export_smbl_dfs_tables --overwrite $input_uri $output_uri
 ```
 
 ## Relocate sbml_dfs tables
@@ -222,7 +222,7 @@ source .rvars_testpw
 tar_gz_uri=$CACHE_DIR_PATH/test_pathway.tar.gz
 echo "Taring and g-zipping the $EXPORT_DIR_PATH as $tar_gz_uri"
 
-tar -czvf $tar_gz_uri -C $EXPORT_DIR_PATH --exclude=".DS_Store" .
+tar -czvf $tar_gz_uri -C $EXPORT_DIR_PATH --exclude=".DS_Store" --exclude="._*" .
 ```
 
 ## Sync with GCS
