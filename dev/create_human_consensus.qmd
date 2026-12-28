@@ -53,8 +53,8 @@ yaml() {
 }
 
 # https://stackoverflow.com/questions/60569395/set-environment-variable-in-bash-in-rmarkdown
-MODEL_PRIMARY="human_consensus"
-MODEL_W_PRECOMPUTED_DISTANCES="human_consensus_w_distances"
+MODEL_PRIMARY="tmp_human_consensus"
+MODEL_W_PRECOMPUTED_DISTANCES="tmp_human_consensus_w_distances"
 
 WORKING_DIRECTORY="napistu_data/$MODEL_PRIMARY"
 CACHE_DIRECTORY="cache"
@@ -155,9 +155,9 @@ echo RXN_FREE_IDENTIFIERS_OUT_PATH=$RXN_FREE_IDENTIFIERS_OUT_PATH
 ```{bash load_reactome}
 source .rvars
 REACTOME_DIR=$CACHE_DIR_PATH/reactome
-PW_INDEX_URI=$CACHE_DIR_PATH/reactome/sbml/pw_index.tsv
+PW_INDEX_URI=$CACHE_DIR_PATH/reactome/sbml/pw_index.tsv 
 OUTPUT_URI=$CACHE_DIR_PATH/reactome/reactome.pkl
-OVERWRITE="false"
+OVERWRITE="true"
 
 echo "Downloading Reactome .sbml files and formatting them as a $ORGANISMAL_SPECIES SBML_dfs model at $OUTPUT_URI"
 
@@ -231,7 +231,7 @@ if [[ ! -f "$OUTPUT_URI" ]] || [[ "$OVERWRITE" == "true" ]]; then
         echo "Skipping BiGG download since $BIGG_DIR exists; manually delete this to force re-download"
     fi
         
-    napistu integrate bigg $BIGG_DIR/pw_index.tsv $ORGANISMAL_SPECIES $OUTPUT_URI
+    napistu integrate bigg --overwrite $BIGG_DIR/pw_index.tsv $ORGANISMAL_SPECIES $OUTPUT_URI
 else
     echo "File exists and OVERWRITE=false, skipping ingestion/integration"
 fi
@@ -249,8 +249,8 @@ napistu helpers summarize_sbml_dfs $OUTPUT_URI
 
 ```{bash string}
 source .rvars
-STRING_DB_URI=$CACHE_DIR_PATH/string_db.tsv
-STRING_ALIASES_URI=$CACHE_DIR_PATH/string_aliases.tsv
+STRING_DB_URI=$CACHE_DIR_PATH/string_db.txt.gz
+STRING_ALIASES_URI=$CACHE_DIR_PATH/string_aliases.txt.gz
 HPA_SUBCELL_URI=$CACHE_DIR_PATH/hpa_subcell.tsv
 STRING_PKL_URI=$CACHE_DIR_PATH/string.pkl
 OUTPUT_URI=$CACHE_DIR_PATH/hpa_filtered_string.pkl
@@ -282,7 +282,7 @@ if [[ ! -f "$OUTPUT_URI" ]] || [[ "$OVERWRITE" == "true" ]]; then
         echo "Skipping HPA download since $HPA_SUBCELL_URI exists; manually delete this to force re-download"
     fi
       
-    napistu integrate string_db --overwrite $STRING_DB_URI $STRING_ALIASES_URI $ORGANISMAL_SPECIES $STRING_PKL_URI
+    # napistu integrate string_db --overwrite $STRING_DB_URI $STRING_ALIASES_URI $ORGANISMAL_SPECIES $STRING_PKL_URI
     napistu refine filter_hpa_compartments $STRING_PKL_URI $HPA_SUBCELL_URI $OUTPUT_URI
 else
     echo "File exists and OVERWRITE=false, skipping ingestion/integration"
@@ -654,7 +654,7 @@ source .rvars
 TAR_GZ_URI=$CACHE_DIR_PATH/$MODEL_W_PRECOMPUTED_DISTANCES.tar.gz
 echo "Taring and g-zipping the $EXPORT_DIR_PATH as $TAR_GZ_URI"
 
-tar -czvf $TAR_GZ_URI -C $EXPORT_DIR_PATH --exclude=".DS_Store" .
+tar -czvf $TAR_GZ_URI -C $EXPORT_DIR_PATH --exclude=".DS_Store" --exclude="._*" .
 ```
 
 ### Reaction-free graphs
@@ -689,7 +689,7 @@ cp $SBML_DFS_OUT_PATH $RXN_FREEw_SBML_DFS_OUT_PATH
 echo "Relocating select flat files from $SBML_DFS_TABLES_OUT_PATH to tarr'd human_consensus directory"
 cp $SBML_DFS_TABLES_OUT_PATH/species_identifiers.tsv $RXN_FREE_IDENTIFIERS_OUT_PATH
 
-tar -czvf $TAR_GZ_URI -C $RXN_FREE_EXPORT_DIR_PATH --exclude=".DS_Store" .
+tar -czvf $TAR_GZ_URI -C $RXN_FREE_EXPORT_DIR_PATH --exclude=".DS_Store" --exclude="._*" .
 ```
 
 ## Sync with GCS
