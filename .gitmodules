@@ -13,3 +13,6 @@
 [submodule "lib/napistu-torch"]
 	path = lib/napistu-torch
 	url = https://github.com/napistu/napistu-torch.git
+[submodule "lib/napistu-binding"]
+	path = lib/napistu-binding
+	url = https://github.com/napistu/napistu-binding.git
